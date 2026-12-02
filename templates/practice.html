@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>DataMan Practice</title>
+</head>
+<body>
+    <h1>DataMan Answer Checker</h1>
+    <h2>{{ problem.prompt }}</h2>
+    {% if message %}
+        <p>{{ message }}</p>
+    {% endif %}
+    {% if not finished %}
+        <form method="POST">
+            <label for="answer">Enter your answer:</label>
+            <input type="number" name="answer" id="answer" required>
+            <button type="submit">Check Answer</button>
+        </form>
+    {% else %}
+        <a href="/new-practice">Start New Practice</a>
+    {% endif %}
+    <p><a href="/report">View Practice Report</a></p>
+    <p><a href="/">Home</a></p>
+</body>
+</html>

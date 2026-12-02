@@ -1,28 +1,75 @@
-"""Station 2: Report, a GET page. This file replaces the text menu in menu.py.
+from flask import Flask, render_template, request, redirect, url_for, session
 
-It is the only file that knows about Flask, requests, or HTML.
-dataman/logic.py and dataman/store.py did not change.
-
-Run:  python -m flask --app app run --debug --host=0.0.0.0
-"""
-from flask import Flask, render_template
-
-from dataman.logic import Problem, curator_report
+from dataman.logic import (
+    Problem,
+    PracticeSession,
+    next_round_id,
+    curator_report,
+    AttemptsExhausted,
+)
 from dataman.store import JsonFileStore
 
 app = Flask(__name__)
+app.secret_key = "dataman-development-key"
 
-STORE = JsonFileStore()     # one store for the whole program, made once
+STORE = JsonFileStore()
+PLAYER = "maya-1"
 PROBLEM = Problem("P1", "7 x 8", 56)
-SESSION = "maya-1"
-
 
 @app.route("/")
 def home():
-    return "DataMan is running on the web."
+    return """
+    <h1>DataMan</h1>
+    <p>Welcome to DataMan Practice.</p>
+    <a href='/practice'>Start Practice</a>
+    <br>
+    <a href='/report'>View Report</a>
+    """
+@app.route("/practice", methods=["GET", "POST"])
+def practice():
+    if "practice_session" not in session:
+        session["practice_session"] = next_round_id(STORE, PLAYER)
+    practice_session = PracticeSession(
+        STORE,
+        session["practice_session"],
+        PROBLEM
+    )
+    message = ""
+    if request.method == "POST":
+        answer_text = request.form.get("answer", "").strip()
+        try:
+            answer = int(answer_text)
+            outcome = practice_session.submit(answer)
+            if outcome.status == "correct":
+                message = "Correct! Practice completed."
+            elif outcome.status == "retry":
+                message = "Incorrect. You have one more attempt."
+            elif outcome.status == "reveal":
+                message = (
+                    f"Incorrect. The correct answer is "
+                    f"{outcome.revealed_answer}. Practice completed."
+                )
+        except ValueError:
+            message = "Please enter a whole number."
+        except AttemptsExhausted:
+            message = "This practice session has ended."
+    finished = practice_session.is_finished()
+    return render_template(
+        "practice.html",
+        problem=PROBLEM,
+        message=message,
+        finished=finished,
+    )
 
+@app.route("/new-practice")
+def new_practice():
+    session.pop("practice_session", None)
+    return redirect(url_for("practice"))
 
 @app.route("/report")
 def report():
-    rep = curator_report(STORE, SESSION)
-    return render_template("report.html", session_id=SESSION, rep=rep)
+    rep = curator_report(STORE, PLAYER)
+    return render_template("report.html", rep=rep)
+
+if __name__ == "__main__":
+    app.run(debug=True, host="0.0.0.0")
