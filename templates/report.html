@@ -1,0 +1,27 @@
+
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>DataMan Report</title>
+</head>
+<body>
+    <h1>DataMan Practice Report</h1>
+    {% for r in rep %}
+        <h2>Problem: {{ r.problem }}</h2>
+        <p>Result: {{ r.label }}</p>
+        <ul>
+            {% for attempt in r.attempts %}
+                <li>
+                    Try {{ attempt["try"] }}:
+                    Answered {{ attempt.answer }}
+                    - {{ "Correct" if attempt.correct else "Incorrect" }}
+                </li>
+            {% else %}
+                <li>No attempts yet.</li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No practice history available.</p>
+    {% endfor %}
+    <p><a href="/practice">Return to Practice</a></p>
+</body>
+</html>
