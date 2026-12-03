@@ -27,6 +27,8 @@ def home():
     <a href='/practice'>Start Practice</a>
     <br>
     <a href='/report'>View Report</a>
+    <br>
+    <a href='/memory-bank'>Memory Bank</a>
     """
 @app.route("/practice", methods=["GET", "POST"])
 def practice():

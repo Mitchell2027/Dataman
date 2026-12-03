@@ -44,7 +44,7 @@ def parse_problem(text: str) -> Problem:
     """'2+7', '6 X 6 =', '12 / 5' -> Problem. Operators: + - x (or *) and / (or ÷)."""
     m = _PROBLEM_RE.match(text)
     if not m:
-        raise InvalidProblem("Please type a problem like 6 x 6, 7 + 6 or 12 / 5.")
+        raise InvalidProblem("Please type a problem like 6 x 6, 7 + 6, or 12 / 5.")
     a, op, b = int(m[1]), _OPS[m[2].lower()], int(m[3])
     prompt = f"{a} {op} {b}"
     if op == "+":
