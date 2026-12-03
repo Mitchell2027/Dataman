@@ -1,0 +1,32 @@
+
+<!DOCTYPE html>
+<html>
+<head><title>DataMan Memory Bank</title></head>
+<body>
+    <h1>Memory Bank</h1>
+    <p>Save up to 10 math problems for future practice.</p>
+    <form method="POST">
+        <label for="problem">Enter a math problem:</label>
+        <input
+            type="text"
+            id="problem"
+            name="problem"
+            placeholder="Example: 7 x 8"
+            required
+        >
+        <button type="submit">Add Problem</button>
+    </form>
+    <p>{{ message }}</p>
+    <h2>Saved Problems ({{ problems|length }}/10)</h2>
+    {% if problems %}
+        <ul>
+            {% for problem in problems %}
+                <li>{{ problem }}</li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No problems saved yet.</p>
+    {% endif %}
+    <p><a href="/">Return Home</a></p>
+</body>
+</html>

@@ -6,6 +6,9 @@ from dataman.logic import (
     next_round_id,
     curator_report,
     AttemptsExhausted,
+    MemoryBank,
+    InvalidProblem,
+    SetFull,
 )
 from dataman.store import JsonFileStore
 
@@ -70,6 +73,29 @@ def new_practice():
 def report():
     rep = curator_report(STORE, PLAYER)
     return render_template("report.html", rep=rep)
+
+@app.route("/memory-bank", methods=["GET", "POST"])
+def memory_bank():
+    bank = MemoryBank(STORE, PLAYER)
+    message = ""
+    if request.method == "POST":
+        problem_text = request.form.get("problem", "").strip()
+        try:
+            added = bank.add_problem(problem_text)
+            if added:
+                message = "Problem added to Memory Bank!"
+            else:
+                message = "This problem is already in Memory Bank."
+        except InvalidProblem as error:
+            message = str(error)
+        except SetFull as error:
+            message = str(error)
+    problems = bank.members()
+    return render_template(
+        "memory_bank.html",
+        problems=problems,
+        message=message,
+    )
 
 if __name__ == "__main__":
     app.run(debug=True, host="0.0.0.0")
